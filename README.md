@@ -1225,11 +1225,13 @@ proxy requirements, secret lifecycle, verification, and rollback steps.
 | `GET /health/diag` | The same report `/export` produces in the chat, as plain text. `404` when log capture is off. For an operator with host access but no seat in the chat. |
 | `GET /atom` | Opt-in (`ATOM_FEED_ENABLED=true`), read-only Atom 1.0 feed of the most recent decoded events, bounded by `ATOM_FEED_MAX_ENTRIES`. `404` while disabled, `405` for non-GET. Inherits the health listener's bind address and bearer token. See [HTTP endpoints](docs/http-endpoints.md). |
 
-**Container Healthcheck:** A dedicated CLI probe is available for Docker `HEALTHCHECK` or Kubernetes `exec` probes. It reads the same environment variables and exits `0` on success:
+**Container Healthcheck:** A dedicated CLI probe is available for Docker `HEALTHCHECK` or Kubernetes `exec` probes. It reads the same environment variables (`HEALTH_HOST`, `HEALTH_PORT`, and `HEALTH_AUTH_TOKEN`) and exits `0` on success:
 ```bash
 npm run healthcheck
 # or: node dist/healthcheck.js
 ```
+
+When `HEALTH_AUTH_TOKEN` is set, the probe sends `Authorization: Bearer <token>` on its request so non-loopback deployments that require authentication pass their own probe. The token is never printed in probe output. The probe bounds the buffered response body to 64 KiB and appends `(truncated)` to any non-200 failure message that was cut short.
 
 The JSON body is operational status only: poller counters, ledgers, truncated
 cursors, whether a target has an error, automatic floor rewinds

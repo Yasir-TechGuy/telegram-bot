@@ -42,8 +42,8 @@ The application starts in `main()`, which orchestrates initialization in a speci
 6. **Send function** is bound to the bot's Telegram API.
 7. **Health server** starts on loopback for supervisor probes.
 8. **Telegram long-polling** starts (non-blocking).
-9. **Poller** starts its loop.
-10. **Shutdown handlers** are registered for SIGINT and SIGTERM.
+9. **Poller** starts its loop (acquires the instance lock first; installs minimal SIGINT/SIGTERM handlers as soon as the lock is held, so a signal during the rest of startup releases the lock rather than leaving it behind).
+10. **Shutdown handlers** are registered for SIGINT and SIGTERM (the poller's early handlers are detached first so a signal runs the graceful drain).
 
 The startup is fail-fast: any configuration error or RPC connectivity issue exits non-zero immediately. After startup, the process is fail-soft: no single failure ends it.
 
